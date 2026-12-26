@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>Followers Cleaner</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#131f31;--panel2:#1b2a40;--line:#293a52;--muted:#a7b5c8;--white:#f7f9fc;--accent:#70e0c0;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101d30,#090f19 65%);color:var(--white);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom))}
+main{max-width:720px;margin:0 auto}.top{padding:22px 2px 18px}.brand{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:.2px}.logo{width:38px;height:38px;border-radius:13px;background:var(--accent);color:#082019;display:grid;place-items:center;font-weight:900;font-size:20px}.eyebrow{color:var(--accent);font-size:11px;font-weight:800;letter-spacing:1.6px;margin-top:24px}.top h1{font-size:29px;line-height:1.1;margin:8px 0}.top p,.muted{color:var(--muted);line-height:1.5}.card{background:rgba(19,31,49,.96);border:1px solid var(--line);border-radius:20px;padding:17px;margin:13px 0;box-shadow:0 12px 32px #0002}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{background:var(--panel2);border-radius:15px;padding:14px}.num{font-size:27px;font-weight:800}.stat small{color:var(--muted)}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}button,.filebtn{border:0;border-radius:13px;padding:13px 12px;font-weight:750;font-size:14px;background:var(--accent);color:#082019;cursor:pointer;text-align:center;display:inline-block}.secondary{background:#26374e;color:var(--white);border:1px solid #354963}.danger{background:#492a35;color:#ffd5d5;border:1px solid #70404a}.filebtn input{display:none}input[type=search],input[type=text]{width:100%;border:1px solid #354963;border-radius:12px;padding:13px;background:#0d1726;color:white;font-size:16px;outline:none}label{display:block;color:var(--muted);font-size:12px;margin:12px 0 6px}.list{margin-top:10px;display:flex;flex-direction:column;gap:8px}.person{display:flex;align-items:center;gap:10px;background:#17263a;border:1px solid #2a3d56;border-radius:13px;padding:11px}.person .who{min-width:0;flex:1}.person strong{display:block;overflow-wrap:anywhere}.person small{color:var(--muted)}.tag{font-size:11px;padding:5px 8px;border-radius:99px;background:#26374e;color:#c7d4e5;white-space:nowrap}.tag.keep{background:#17483d;color:#a7f1dc}.tag.removed{background:#453044;color:#f2c2ec}.person button{padding:8px 10px;font-size:12px}.empty{text-align:center;color:var(--muted);padding:24px 8px}.note{font-size:12px;color:var(--muted);line-height:1.5}.progress{height:8px;background:#26374e;border-radius:99px;overflow:hidden;margin-top:10px}.bar{height:100%;width:0;background:var(--accent);transition:width .2s}.hidden{display:none!important}.footer{color:#8292a8;text-align:center;font-size:11px;padding:15px 8px}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+ <div class="brand"><div class="logo">F</div><span>FOLLOWERS CLEANER</span></div>
+ <div class="eyebrow">SEU ORGANIZADOR PESSOAL</div>
+ <h1>Cuide da sua lista.<br>Do seu jeito.</h1>
+ <p>Organize quem deseja manter e acompanhe os perfis que pretende remover no TikTok.</p>
+</header>
+<section class="card">
+ <div class="stats">
+  <div class="stat"><div class="num" id="total">0</div><small>Perfis importados</small></div>
+  <div class="stat"><div class="num" id="keepCount">0</div><small>Amigos preservados</small></div>
+  <div class="stat"><div class="num" id="pendingCount">0</div><small>Na sua lista</small></div>
+  <div class="stat"><div class="num" id="removedCount">0</div><small>Marcados removidos</small></div>
+ </div>
+ <div class="progress"><div class="bar" id="bar"></div></div>
+ <p class="note" id="progressText">Importe uma lista para começar.</p>
+</section>
+<section class="card">
+ <div class="row"><strong>1. Importar seguidores</strong><span class="tag">CSV ou TXT</span></div>
+ <p class="muted">Escolha um arquivo com nomes de usuário. TXT: um usuário por linha. CSV: coluna username, user, handle ou link.</p>
+ <div class="actions">
+  <label class="filebtn">Escolher arquivo<input id="file" type="file" accept=".csv,.txt,text/csv,text/plain"></label>
+  <button class="secondary" id="addBtn">Adicionar perfil</button>
+ </div>
+ <p class="note" id="importMsg" aria-live="polite"></p>
+</section>
+<section class="card" id="protectedCard">
+ <div class="row"><strong>2. Pessoa que ficará protegida</strong><span class="tag keep">Exceção única</span></div>
+ <p class="muted">Cadastre aqui a única conta que você não quer remover. Ela ficará protegida da fila, mesmo que apareça na lista importada.</p>
+ <label for="protectedUser">Usuário que deseja manter</label>
+ <input id="protectedUser" type="text" placeholder="@usuario">
+ <div class="actions">
+  <button id="protectBtn">Salvar pessoa protegida</button>
+  <button class="secondary" id="unprotectBtn">Remover proteção</button>
+ </div>
+ <p class="note" id="protectedMsg" aria-live="polite">Nenhuma pessoa protegida cadastrada.</p>
+</section>
+<section class="card">
+ <div class="row"><strong>3. Organizar perfis</strong><span class="tag" id="shown">0 exibidos</span></div>
+ <label for="search">Pesquisar usuário</label>
+ <input id="search" type="search" placeholder="Digite um @ ou nome...">
+ <div class="actions">
+  <button class="secondary" id="exportBtn">Exportar CSV</button>
+  <button class="secondary" id="backupBtn">Baixar backup</button>
+ </div>
+ <div class="list" id="list"><div class="empty">Sua lista aparecerá aqui após a importação.</div></div>
+ <p class="note">Toque em “Preservar” para proteger um amigo. Use “Na fila” para incluir o perfil na sua lista de remoção. Depois de remover alguém diretamente no TikTok, marque “Removido” aqui.</p>
+</section>
+<section class="card">
+ <div class="row"><strong>4. Segurança e dados</strong></div>
+ <p class="note">Seus dados ficam armazenados localmente neste navegador. Não informe sua senha do TikTok. Este aplicativo não acessa sua conta nem remove seguidores automaticamente. A remoção deve ser feita pela interface oficial do TikTok.</p>
+ <div class="actions">
+  <button class="secondary" id="restoreBtn">Restaurar backup</button>
+  <button class="danger" id="clearBtn">Apagar dados locais</button>
+ </div>
+ <input class="hidden" id="backupFile" type="file" accept=".json,application/json">
+</section>
+<div class="footer">Followers Cleaner · versão inicial para iPhone</div>
+</main>
+<script>
+const KEY='followers-cleaner-v1';
+let people=[];
+let protectedUsername='';
+const $=id=>document.getElementById(id);
+function norm(v){return String(v||'').trim().replace(/^https?:\/\/(www\.)?tiktok\.com\/@/i,'').split('?')[0].replace(/^@/,'').replace(/\/$/,'').trim()}
+function valid(v){return /^[A-Za-z0-9._]{1,40}$/.test(v)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({people,protectedUsername}))}catch(e){alert('Não foi possível salvar. Exporte um backup para não perder seus dados.')}}
+function load(){try{let saved=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(saved)){people=saved;protectedUsername=''}else{people=Array.isArray(saved.people)?saved.people:[];protectedUsername=norm(saved.protectedUsername||'')}}catch(e){people=[];protectedUsername=''}}
+function counts(){let keep=people.filter(p=>p.status==='keep').length,removed=people.filter(p=>p.status==='removed').length,pending=people.filter(p=>p.status==='pending').length; $('total').textContent=people.length;$('keepCount').textContent=keep;$('pendingCount').textContent=pending;$('removedCount').textContent=removed;let done=removed+keep;$('bar').style.width=(people.length?done/people.length*100:0)+'%';$('progressText').textContent=people.length?`${done} de ${people.length} perfis classificados ou concluídos.`:'Importe uma lista para começar.'}
+function render(){counts();let q=$('search').value.toLowerCase().replace(/^@/,'');let arr=people.filter(p=>(p.username+' '+(p.display||'')).toLowerCase().includes(q));$('shown').textContent=arr.length+' exibidos';let list=$('list');list.innerHTML='';if(!arr.length){list.innerHTML='<div class="empty">Nenhum perfil encontrado.</div>';return}arr.forEach(p=>{let el=document.createElement('div');el.className='person';let who=document.createElement('div');who.className='who';let strong=document.createElement('strong');strong.textContent='@'+p.username;let small=document.createElement('small');small.textContent=p.display||'Perfil do TikTok';who.append(strong,small);let tag=document.createElement('span');tag.className='tag '+(p.status==='keep'?'keep':p.status==='removed'?'removed':'');tag.textContent=p.status==='keep'?'Preservar':p.status==='removed'?'Removido':'Na fila';let btn=document.createElement('button');btn.className='secondary';btn.textContent=p.status==='keep'?'Na fila':p.status==='removed'?'Reabrir':'Preservar';btn.onclick=()=>{if(protectedUsername && p.username.toLowerCase()===protectedUsername.toLowerCase()){alert('Esta é a pessoa protegida. Remova a proteção na seção própria antes de alterar.');return}p.status=p.status==='keep'?'pending':p.status==='removed'?'pending':'keep';save();render()};let done=document.createElement('button');done.className='secondary';done.textContent='✓';done.title='Marcar como removido';done.onclick=()=>{if(protectedUsername && p.username.toLowerCase()===protectedUsername.toLowerCase()){alert('Esta é a pessoa protegida e não pode ser marcada como removida.');return}if(confirm('Você já removeu @'+p.username+' pela interface oficial do TikTok?')){p.status='removed';save();render()}};el.append(who,tag,btn,done);list.append(el)})}
+function add(raw,display=''){let u=norm(raw);if(!valid(u))return false;let k=u.toLowerCase();if(people.some(p=>p.username.toLowerCase()===k))return false;people.push({username:u,display,status:(protectedUsername && protectedUsername.toLowerCase()===k)?'keep':'pending'});return true}
+$('file').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;let text=await f.text(),added=0,skipped=0;if(f.name.toLowerCase().endsWith('.txt')){text.split(/\r?\n/).forEach(line=>{if(add(line))added++;else if(line.trim())skipped++})}else{let lines=text.replace(/^\uFEFF/,'').split(/\r?\n/);let headers=(lines.shift()||'').split(/[;,]/).map(x=>x.trim().toLowerCase().replace(/^"|"$/g,''));let idx=headers.findIndex(x=>['username','user','handle','unique_id','uniqueid','link','url'].includes(x));let nameIdx=headers.findIndex(x=>['display_name','display name','nickname','name'].includes(x));if(idx<0)idx=0;lines.forEach(line=>{if(!line.trim())return;let cells=line.split(/[;,]/).map(x=>x.trim().replace(/^"|"$/g,''));if(add(cells[idx],nameIdx>=0?cells[nameIdx]||'':''))added++;else skipped++})}$('importMsg').textContent=`Importação concluída: ${added} adicionados; ${skipped} ignorados ou duplicados.`;save();render();e.target.value=''});
+$('addBtn').onclick=()=>{let v=prompt('Nome de usuário do TikTok (com ou sem @):');if(v===null)return;if(add(v)){save();render()}else alert('Nome inválido ou já existente.')};
+$('protectBtn').onclick=()=>{let u=norm($('protectedUser').value);if(!valid(u)){alert('Digite um nome de usuário válido.');return}protectedUsername=u;let match=people.find(p=>p.username.toLowerCase()===u.toLowerCase());if(match)match.status='keep';$('protectedUser').value='@'+u;save();render();updateProtectedMessage()};
+$('unprotectBtn').onclick=()=>{if(!protectedUsername){alert('Não há uma pessoa protegida.');return}if(!confirm('Remover a proteção de @'+protectedUsername+'?'))return;let old=protectedUsername;protectedUsername='';let match=people.find(p=>p.username.toLowerCase()===old.toLowerCase());if(match&&match.status==='keep')match.status='pending';$('protectedUser').value='';save();render();updateProtectedMessage()};
+function updateProtectedMessage(){if(protectedUsername){$('protectedUser').value='@'+protectedUsername;$('protectedMsg').textContent='Protegido: @'+protectedUsername+'. Este perfil não entra na fila de remoção.'}else{$('protectedUser').value='';$('protectedMsg').textContent='Nenhuma pessoa protegida cadastrada.'}}
+$('search').oninput=render;
+$('exportBtn').onclick=()=>{let rows=[['username','display_name','status'],...people.map(p=>[p.username,p.display||'',p.status])];let csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');download(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}),'followers-cleaner.csv')};
+$('backupBtn').onclick=()=>download(new Blob([JSON.stringify({people,protectedUsername},null,2)],{type:'application/json'}),'followers-cleaner-backup.json');
+function download(blob,name){let a=document.createElement('a');let url=URL.createObjectURL(blob);a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+$('restoreBtn').onclick=()=>$('backupFile').click();
+$('backupFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());let arr=Array.isArray(data)?data:data.people;if(!Array.isArray(arr))throw Error();protectedUsername=Array.isArray(data)?'':norm(data.protectedUsername||'');people=arr.filter(p=>p&&valid(norm(p.username))).map(p=>({username:norm(p.username),display:p.display||'',status:['keep','pending','removed'].includes(p.status)?p.status:'pending'}));if(protectedUsername){let match=people.find(p=>p.username.toLowerCase()===protectedUsername.toLowerCase());if(match)match.status='keep'}save();render();updateProtectedMessage();alert('Backup restaurado.')}catch(_){alert('Arquivo de backup inválido.')}e.target.value=''};
+$('clearBtn').onclick=()=>{if(confirm('Apagar todos os perfis salvos neste navegador? Exporte um backup antes, se necessário.')){people=[];save();render()}};
+load();render();updateProtectedMessage();
+</script>
+</body>
+</html>
